@@ -1,76 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Course Explorer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
 <style>
-h2.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
-@keyframes spin{to{transform:rotate(360deg)}}
-@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
-.fade-in{animation:fadeIn 0.2s ease forwards}
-.school-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1.25rem;cursor:pointer;transition:border-color 0.15s,background 0.15s;display:flex;flex-direction:column;gap:8px}
-.school-card:hover{border-color:var(--color-border-primary);background:var(--color-background-secondary)}
-.school-card:focus{outline:none;box-shadow:0 0 0 2px var(--color-border-info)}
-.school-avatar{width:40px;height:40px;border-radius:var(--border-radius-md);background:var(--color-background-info);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500;color:var(--color-text-info);flex-shrink:0;letter-spacing:0.02em}
-.program-row{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);cursor:pointer;transition:border-color 0.15s,background 0.15s;background:var(--color-background-primary)}
-.program-row:hover{border-color:var(--color-border-primary);background:var(--color-background-secondary)}
-.program-row:focus{outline:none;box-shadow:0 0 0 2px var(--color-border-info)}
-.cred-badge{font-size:11px;font-weight:500;padding:3px 8px;border-radius:var(--border-radius-md);background:#EEEDFE;color:#3C3489;white-space:nowrap}
-.course-item{border-top:0.5px solid var(--color-border-tertiary);padding:14px 0}
-.course-item:first-child{border-top:none;padding-top:0}
-.prereq-pill{display:inline-block;font-size:11px;padding:2px 8px;border-radius:var(--border-radius-md);background:var(--color-background-secondary);color:var(--color-text-secondary);border:0.5px solid var(--color-border-tertiary);margin:2px 2px 0 0}
-.spinner{font-size:26px;display:block;margin:0 auto 8px;animation:spin 1s linear infinite}
-.breadcrumb-btn{background:none;border:none;padding:0;cursor:pointer;color:var(--color-text-secondary);font-size:13px;display:inline-flex;align-items:center;gap:5px;transition:color 0.15s}
-.breadcrumb-btn:hover{color:var(--color-text-primary)}
-.type-pill{font-size:11px;padding:2px 8px;border-radius:var(--border-radius-md);background:var(--color-background-secondary);color:var(--color-text-secondary);border:0.5px solid var(--color-border-tertiary)}
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:        #F7F4EF;
+    --surface:   #FFFFFF;
+    --border:    #E4DED4;
+    --border-hv: #C8BFB2;
+    --text-1:    #1C1917;
+    --text-2:    #6B6560;
+    --text-3:    #A09890;
+    --accent:    #3D5A80;
+    --accent-bg: #EBF0F7;
+    --accent-tx: #1E3A5F;
+    --cred-bg:   #F0EBF8;
+    --cred-tx:   #4A2D7A;
+    --pill-bg:   #EEEBE6;
+    --pill-tx:   #5C5650;
+    --danger-bg: #FEF2F2;
+    --danger-bd: #FECACA;
+    --danger-tx: #991B1B;
+    --radius-sm: 10px;
+    --radius-md: 16px;
+    --radius-lg: 22px;
+    --serif: 'Lora', Georgia, serif;
+    --sans:  'DM Sans', system-ui, sans-serif;
+  }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text-1);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* header */
+  .site-header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    height: 60px;
+  }
+  .site-logo {
+    font-family: var(--serif);
+    font-size: 1.2rem;
+    font-weight: 500;
+    color: var(--text-1);
+    letter-spacing: -0.01em;
+  }
+  .site-logo span { color: var(--accent); }
+
+  /* breadcrumbs */
+  .breadcrumb-bar {
+    padding: 0.9rem 2rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    min-height: 44px;
+  }
+  .bc-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: var(--sans);
+    font-size: 0.8rem;
+    color: var(--text-2);
+    padding: 4px 8px;
+    border-radius: var(--radius-sm);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: background 0.15s, color 0.15s;
+  }
+  .bc-btn:hover { background: var(--border); color: var(--text-1); }
+  .bc-sep { color: var(--text-3); font-size: 0.75rem; }
+  .bc-current { font-size: 0.8rem; color: var(--text-1); padding: 4px 8px; }
+
+  /* main layout */
+  .main {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 2rem 4rem;
+  }
+
+  /* view headings */
+  .view-title {
+    font-family: var(--serif);
+    font-size: 1.6rem;
+    font-weight: 400;
+    color: var(--text-1);
+    margin-bottom: 0.25rem;
+    letter-spacing: -0.02em;
+  }
+  .view-sub {
+    font-size: 0.85rem;
+    color: var(--text-2);
+    margin-bottom: 1.5rem;
+  }
+
+  /* search */
+  .search-wrap {
+    position: relative;
+    margin-bottom: 1.25rem;
+  }
+  .search-wrap svg {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-3);
+    pointer-events: none;
+  }
+  .search-input {
+    width: 100%;
+    padding: 11px 14px 11px 42px;
+    font-family: var(--sans);
+    font-size: 0.9rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    color: var(--text-1);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .search-input::placeholder { color: var(--text-3); }
+  .search-input:focus { border-color: var(--accent); }
+
+  /* meta count */
+  .meta-count {
+    font-size: 0.78rem;
+    color: var(--text-3);
+    margin-bottom: 1rem;
+    min-height: 18px;
+  }
+
+  /* school grid */
+  .school-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 12px;
+  }
+  .school-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 1.1rem 1.25rem;
+    cursor: pointer;
+    transition: border-color 0.15s, transform 0.15s;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .school-card:hover { border-color: var(--border-hv); transform: translateY(-1px); }
+  .school-card:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .school-avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    font-weight: 500;
+    flex-shrink: 0;
+    letter-spacing: 0.03em;
+  }
+  .school-name {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--text-1);
+    line-height: 1.35;
+  }
+  .school-type {
+    font-size: 0.75rem;
+    color: var(--text-3);
+    margin-top: 2px;
+  }
+  .school-arrow {
+    margin-top: auto;
+    font-size: 0.75rem;
+    color: var(--text-3);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  /* program list */
+  .program-list { display: flex; flex-direction: column; gap: 8px; }
+  .program-row {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 0.9rem 1.1rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .program-row:hover { border-color: var(--border-hv); background: #FDFBF8; }
+  .program-row:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .program-name {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--text-1);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .cred-badge {
+    font-size: 0.7rem;
+    font-weight: 500;
+    padding: 3px 9px;
+    border-radius: 20px;
+    background: var(--cred-bg);
+    color: var(--cred-tx);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .chevron { color: var(--text-3); flex-shrink: 0; }
+
+  /* school hero in program view */
+  .school-hero {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 1.75rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .school-hero .school-avatar { width: 52px; height: 52px; border-radius: 14px; font-size: 1rem; }
+
+  /* course list */
+  .courses-wrap { display: flex; flex-direction: column; }
+  .course-item {
+    padding: 1.1rem 0;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 14px;
+  }
+  .course-item:last-child { border-bottom: none; }
+  .course-num {
+    font-size: 0.75rem;
+    color: var(--text-3);
+    min-width: 20px;
+    padding-top: 2px;
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .course-code {
+    font-family: 'DM Sans', monospace;
+    font-size: 0.72rem;
+    color: var(--text-3);
+    letter-spacing: 0.04em;
+  }
+  .course-name {
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--text-1);
+    line-height: 1.35;
+    margin-bottom: 4px;
+  }
+  .course-desc {
+    font-size: 0.83rem;
+    color: var(--text-2);
+    line-height: 1.6;
+    margin-top: 4px;
+  }
+  .prereq-label {
+    font-size: 0.72rem;
+    color: var(--text-3);
+    margin: 8px 0 4px;
+  }
+  .prereq-pill {
+    display: inline-block;
+    font-size: 0.72rem;
+    padding: 3px 9px;
+    border-radius: 20px;
+    background: var(--pill-bg);
+    color: var(--pill-tx);
+    margin: 2px 3px 0 0;
+    border: 1px solid var(--border);
+  }
+  .course-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.78rem;
+    color: var(--accent);
+    margin-top: 8px;
+  }
+
+  /* program header in course view */
+  .program-hero {
+    margin-bottom: 1.5rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .program-hero-name {
+    font-family: var(--serif);
+    font-size: 1.5rem;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    margin-bottom: 6px;
+  }
+  .program-hero-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+  .program-hero-desc {
+    font-size: 0.85rem;
+    color: var(--text-2);
+    line-height: 1.65;
+    max-width: 640px;
+  }
+
+  /* states */
+  .state-center {
+    text-align: center;
+    padding: 3rem 0;
+    color: var(--text-3);
+    font-size: 0.88rem;
+  }
+  .state-center svg { display: block; margin: 0 auto 10px; opacity: 0.4; }
+  .error-box {
+    background: var(--danger-bg);
+    border: 1px solid var(--danger-bd);
+    border-radius: var(--radius-md);
+    color: var(--danger-tx);
+    font-size: 0.85rem;
+    padding: 1rem 1.25rem;
+  }
+
+  /* spinner */
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .spinner { animation: spin 0.9s linear infinite; display: inline-block; }
+
+  /* fade */
+  @keyframes fadeUp { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+  .fade-up { animation: fadeUp 0.2s ease forwards; }
+
+  /* divider */
+  .view { display: none; }
+  .view.active { display: block; }
 </style>
+</head>
+<body>
 
-<div style="padding:1.5rem 0;font-family:var(--font-sans);">
-  <h2 class="sr-only">Browse schools, degrees, and courses</h2>
+<header class="site-header">
+  <div class="site-logo">course <span>explorer</span></div>
+</header>
 
-  <div id="breadcrumbs" style="display:flex;align-items:center;gap:6px;min-height:28px;margin-bottom:1.25rem;flex-wrap:wrap;"></div>
+<nav class="breadcrumb-bar" id="breadcrumbs" aria-label="Navigation"></nav>
 
-  <div id="view-schools">
-    <div style="margin-bottom:1.25rem;position:relative;">
-      <i class="ti ti-search" aria-hidden="true" style="position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:15px;color:var(--color-text-secondary);pointer-events:none;"></i>
-      <input id="school-search" type="text" placeholder="Search schools…" style="width:100%;box-sizing:border-box;padding-left:35px;" aria-label="Search schools" />
+<main class="main">
+
+  <div class="view active" id="view-schools">
+    <h1 class="view-title">Find your degree</h1>
+    <p class="view-sub">Choose a school to explore available programs and their required courses.</p>
+    <div class="search-wrap">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input class="search-input" id="school-search" type="text" placeholder="Search schools…" aria-label="Search schools" />
     </div>
-    <div id="school-meta" style="font-size:12px;color:var(--color-text-secondary);margin-bottom:0.75rem;min-height:18px;"></div>
-    <div id="school-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;"></div>
-    <div id="school-empty" style="display:none;text-align:center;padding:3rem 0;color:var(--color-text-secondary);font-size:14px;">
-      <i class="ti ti-building-off" aria-hidden="true" style="font-size:28px;display:block;margin-bottom:8px;"></i>No schools match your search.
+    <div class="meta-count" id="school-meta"></div>
+    <div id="school-loading" class="state-center">
+      <svg class="spinner" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+      Loading schools…
     </div>
-    <div id="school-loading" style="text-align:center;padding:3rem 0;color:var(--color-text-secondary);font-size:14px;">
-      <i class="ti ti-loader-2 spinner" aria-hidden="true"></i>Loading schools…
+    <div id="school-error" class="error-box" style="display:none;"></div>
+    <div class="school-grid" id="school-grid"></div>
+    <div id="school-empty" class="state-center" style="display:none;">
+      <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.172 16.172a4 4 0 0 1 5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/></svg>
+      No schools match your search.
     </div>
-    <div id="school-error" style="display:none;padding:1rem 1.25rem;background:var(--color-background-danger);border:0.5px solid var(--color-border-danger);border-radius:var(--border-radius-lg);color:var(--color-text-danger);font-size:13px;"></div>
   </div>
 
-  <div id="view-programs" style="display:none;">
-    <div id="programs-header" style="margin-bottom:1.25rem;"></div>
-    <div style="margin-bottom:1rem;position:relative;">
-      <i class="ti ti-search" aria-hidden="true" style="position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:15px;color:var(--color-text-secondary);pointer-events:none;"></i>
-      <input id="program-search" type="text" placeholder="Filter degrees…" style="width:100%;box-sizing:border-box;padding-left:35px;" aria-label="Filter degrees" />
+  <div class="view" id="view-programs">
+    <div id="programs-loading" class="state-center">
+      <svg class="spinner" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+      Loading degrees…
     </div>
-    <div id="program-meta" style="font-size:12px;color:var(--color-text-secondary);margin-bottom:0.75rem;min-height:18px;"></div>
-    <div id="program-list" style="display:flex;flex-direction:column;gap:8px;"></div>
-    <div id="programs-loading" style="text-align:center;padding:3rem 0;color:var(--color-text-secondary);font-size:14px;">
-      <i class="ti ti-loader-2 spinner" aria-hidden="true"></i>Loading degrees…
+    <div id="programs-error" class="error-box" style="display:none;"></div>
+    <div id="programs-content" style="display:none;">
+      <div class="school-hero" id="school-hero"></div>
+      <div class="search-wrap">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input class="search-input" id="program-search" type="text" placeholder="Filter degrees…" aria-label="Filter degrees" />
+      </div>
+      <div class="meta-count" id="program-meta"></div>
+      <div class="program-list" id="program-list"></div>
+      <div id="programs-empty" class="state-center" style="display:none;">
+        <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.172 16.172a4 4 0 0 1 5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/></svg>
+        No degrees match your filter.
+      </div>
     </div>
-    <div id="programs-empty" style="display:none;text-align:center;padding:2rem 0;color:var(--color-text-secondary);font-size:14px;">
-      <i class="ti ti-mood-empty" aria-hidden="true" style="font-size:28px;display:block;margin-bottom:8px;"></i>No degrees match your filter.
-    </div>
-    <div id="programs-error" style="display:none;padding:1rem 1.25rem;background:var(--color-background-danger);border:0.5px solid var(--color-border-danger);border-radius:var(--border-radius-lg);color:var(--color-text-danger);font-size:13px;"></div>
   </div>
 
-  <div id="view-courses" style="display:none;">
-    <div id="courses-header" style="margin-bottom:1.5rem;padding-bottom:1.25rem;border-bottom:0.5px solid var(--color-border-tertiary);"></div>
-    <div id="courses-loading" style="text-align:center;padding:3rem 0;color:var(--color-text-secondary);font-size:14px;">
-      <i class="ti ti-loader-2 spinner" aria-hidden="true"></i>Loading courses…
+  <div class="view" id="view-courses">
+    <div id="courses-loading" class="state-center">
+      <svg class="spinner" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+      Loading courses…
     </div>
-    <div id="courses-container" style="display:none;"></div>
-    <div id="courses-error" style="display:none;padding:1rem 1.25rem;background:var(--color-background-danger);border:0.5px solid var(--color-border-danger);border-radius:var(--border-radius-lg);color:var(--color-text-danger);font-size:13px;"></div>
+    <div id="courses-error" class="error-box" style="display:none;"></div>
+    <div id="courses-content" style="display:none;">
+      <div class="program-hero" id="program-hero"></div>
+      <div class="meta-count" id="courses-meta"></div>
+      <div class="courses-wrap" id="courses-wrap"></div>
+    </div>
   </div>
-</div>
+
+</main>
 
 <script>
-const SUPABASE_URL = 'https://hpjkwjffkwahocqfilmr.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_1_NCTMoKNsiM72CnS1ZF_w_yx4z_8Ws';
+const SUPABASE_URL = 'YOUR_SUPABASE_URL';
+const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+
+const AVATAR_PALETTES = [
+  ['#EBF0F7','#1E3A5F'],['#E1F5EE','#085041'],['#F0EBF8','#4A2D7A'],
+  ['#FAEEDA','#633806'],['#FAECE7','#712B13'],['#EAF3DE','#27500A'],
+  ['#FBEAF0','#72243E'],['#F1EFE8','#444441']
+];
+
+let allSchools = [], allPrograms = [];
+let currentSchool = null, currentProgram = null;
+let schoolTimer, programTimer;
 
 async function sbFetch(path) {
   const r = await fetch(SUPABASE_URL + '/rest/v1/' + path, {
@@ -88,51 +461,43 @@ function initials(name) {
   return name.trim().split(/\s+/).slice(0,2).map(w => w[0].toUpperCase()).join('');
 }
 
-const AVATAR_COLORS = [
-  ['#E6F1FB','#0C447C'],['#E1F5EE','#085041'],['#EEEDFE','#3C3489'],
-  ['#FAEEDA','#633806'],['#FAECE7','#712B13'],['#FBEAF0','#72243E']
-];
-function avatarColor(name) {
+function palette(name) {
   let h = 0;
   for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
-  return AVATAR_COLORS[h % AVATAR_COLORS.length];
+  return AVATAR_PALETTES[h % AVATAR_PALETTES.length];
 }
 
-let allSchools = [];
-let allPrograms = [];
-let currentSchool = null;
-let currentProgram = null;
-let schoolTimer = null;
-let programTimer = null;
-
 function showView(name) {
-  ['schools','programs','courses'].forEach(v => {
-    document.getElementById('view-' + v).style.display = v === name ? 'block' : 'none';
-  });
-  if (name !== 'schools') document.getElementById('school-search').value = '';
-  if (name !== 'programs') document.getElementById('program-search').value = '';
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + name).classList.add('active');
   renderBreadcrumbs();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function renderBreadcrumbs() {
-  const bc = document.getElementById('breadcrumbs');
-  const parts = [];
-  parts.push('<button class="breadcrumb-btn" id="bc-schools" aria-label="Back to all schools"><i class="ti ti-building-community" aria-hidden="true" style="font-size:14px;"></i> All schools</button>');
+  const bar = document.getElementById('breadcrumbs');
+  bar.innerHTML = '';
+
+  const home = document.createElement('button');
+  home.className = 'bc-btn';
+  home.innerHTML = '<svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg> All schools';
+  home.addEventListener('click', () => { currentSchool = null; currentProgram = null; showView('schools'); });
+  bar.appendChild(home);
+
   if (currentSchool) {
-    parts.push('<span style="color:var(--color-border-secondary);font-size:13px;">›</span>');
+    bar.insertAdjacentHTML('beforeend', '<span class="bc-sep">›</span>');
     if (currentProgram) {
-      parts.push('<button class="breadcrumb-btn" id="bc-programs" aria-label="Back to degrees">' + esc(currentSchool.name) + '</button>');
-      parts.push('<span style="color:var(--color-border-secondary);font-size:13px;">›</span>');
-      parts.push('<span style="font-size:13px;color:var(--color-text-primary);">' + esc(currentProgram.name) + '</span>');
+      const sb = document.createElement('button');
+      sb.className = 'bc-btn';
+      sb.textContent = currentSchool.name;
+      sb.addEventListener('click', () => { currentProgram = null; openSchool(currentSchool); });
+      bar.appendChild(sb);
+      bar.insertAdjacentHTML('beforeend', '<span class="bc-sep">›</span>');
+      bar.insertAdjacentHTML('beforeend', '<span class="bc-current">' + esc(currentProgram.name) + '</span>');
     } else {
-      parts.push('<span style="font-size:13px;color:var(--color-text-primary);">' + esc(currentSchool.name) + '</span>');
+      bar.insertAdjacentHTML('beforeend', '<span class="bc-current">' + esc(currentSchool.name) + '</span>');
     }
   }
-  bc.innerHTML = parts.join('');
-  const bs = document.getElementById('bc-schools');
-  if (bs) bs.addEventListener('click', () => { currentSchool = null; currentProgram = null; showView('schools'); });
-  const bp = document.getElementById('bc-programs');
-  if (bp) bp.addEventListener('click', () => { currentProgram = null; openSchool(currentSchool); });
 }
 
 async function loadSchools() {
@@ -157,20 +522,19 @@ function renderSchools(list) {
   empty.style.display = 'none';
   meta.textContent = list.length + ' school' + (list.length !== 1 ? 's' : '');
   list.forEach(s => {
-    const [bg, fg] = avatarColor(s.name);
+    const [bg, fg] = palette(s.name);
     const card = document.createElement('div');
-    card.className = 'school-card fade-in';
+    card.className = 'school-card fade-up';
     card.setAttribute('role','button');
     card.setAttribute('tabindex','0');
     card.setAttribute('aria-label','Browse degrees at ' + s.name);
     card.innerHTML =
-      '<div style="display:flex;align-items:center;gap:10px;">' +
-        '<div class="school-avatar" style="background:' + bg + ';color:' + fg + ';">' + esc(initials(s.name)) + '</div>' +
-        '<div style="min-width:0;">' +
-          '<p style="font-size:13px;font-weight:500;margin:0;color:var(--color-text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(s.name) + '</p>' +
-          (s.type ? '<p style="font-size:11px;color:var(--color-text-secondary);margin:2px 0 0;">' + esc(s.type) + '</p>' : '') +
-        '</div>' +
-      '</div>';
+      '<div class="school-avatar" style="background:' + bg + ';color:' + fg + ';">' + esc(initials(s.name)) + '</div>' +
+      '<div>' +
+        '<div class="school-name">' + esc(s.name) + '</div>' +
+        (s.type ? '<div class="school-type">' + esc(s.type) + '</div>' : '') +
+      '</div>' +
+      '<div class="school-arrow">View degrees <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>';
     card.addEventListener('click', () => openSchool(s));
     card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') openSchool(s); });
     grid.appendChild(card);
@@ -181,24 +545,25 @@ async function openSchool(school) {
   currentSchool = school;
   currentProgram = null;
   showView('programs');
-  document.getElementById('program-list').innerHTML = '';
-  document.getElementById('programs-loading').style.display = 'block';
-  document.getElementById('programs-empty').style.display = 'none';
-  document.getElementById('programs-error').style.display = 'none';
 
-  const [bg, fg] = avatarColor(school.name);
-  document.getElementById('programs-header').innerHTML =
-    '<div style="display:flex;align-items:center;gap:12px;">' +
-      '<div class="school-avatar" style="background:' + bg + ';color:' + fg + ';width:48px;height:48px;font-size:15px;">' + esc(initials(school.name)) + '</div>' +
-      '<div>' +
-        '<p style="font-size:16px;font-weight:500;margin:0;color:var(--color-text-primary);">' + esc(school.name) + '</p>' +
-        (school.type ? '<p style="font-size:12px;color:var(--color-text-secondary);margin:2px 0 0;">' + esc(school.type) + '</p>' : '') +
-      '</div>' +
+  document.getElementById('programs-loading').style.display = 'block';
+  document.getElementById('programs-content').style.display = 'none';
+  document.getElementById('programs-error').style.display = 'none';
+  document.getElementById('program-search').value = '';
+
+  const [bg, fg] = palette(school.name);
+  document.getElementById('school-hero').innerHTML =
+    '<div class="school-avatar" style="background:' + bg + ';color:' + fg + ';width:52px;height:52px;border-radius:14px;font-size:1rem;">' + esc(initials(school.name)) + '</div>' +
+    '<div>' +
+      '<div style="font-family:var(--serif);font-size:1.3rem;font-weight:400;letter-spacing:-0.02em;">' + esc(school.name) + '</div>' +
+      (school.type ? '<div style="font-size:0.8rem;color:var(--text-3);margin-top:2px;">' + esc(school.type) + '</div>' : '') +
+      (school.catalog_url ? '<a href="' + esc(school.catalog_url) + '" target="_blank" rel="noopener" style="font-size:0.78rem;color:var(--accent);display:inline-flex;align-items:center;gap:4px;margin-top:6px;">Course catalog <svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a>' : '') +
     '</div>';
 
   try {
     allPrograms = await sbFetch('programs?select=id,name,credential,description,url&school_id=eq.' + school.id + '&order=name');
     document.getElementById('programs-loading').style.display = 'none';
+    document.getElementById('programs-content').style.display = 'block';
     renderPrograms(allPrograms);
   } catch(e) {
     document.getElementById('programs-loading').style.display = 'none';
@@ -218,18 +583,18 @@ function renderPrograms(list) {
   meta.textContent = list.length + ' degree' + (list.length !== 1 ? 's' : '');
   list.forEach(p => {
     const row = document.createElement('div');
-    row.className = 'program-row fade-in';
+    row.className = 'program-row fade-up';
     row.setAttribute('role','button');
     row.setAttribute('tabindex','0');
     row.setAttribute('aria-label','View courses for ' + p.name);
     row.innerHTML =
       '<div style="display:flex;align-items:center;gap:10px;min-width:0;">' +
-        '<i class="ti ti-book-2" aria-hidden="true" style="font-size:16px;color:var(--color-text-secondary);flex-shrink:0;"></i>' +
-        '<span style="font-size:13px;font-weight:500;color:var(--color-text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(p.name) + '</span>' +
+        '<svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true" style="color:var(--text-3);flex-shrink:0;"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>' +
+        '<span class="program-name">' + esc(p.name) + '</span>' +
       '</div>' +
       '<div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">' +
         (p.credential ? '<span class="cred-badge">' + esc(p.credential) + '</span>' : '') +
-        '<i class="ti ti-chevron-right" aria-hidden="true" style="font-size:15px;color:var(--color-text-secondary);"></i>' +
+        '<svg class="chevron" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>' +
       '</div>';
     row.addEventListener('click', () => openProgram(p));
     row.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') openProgram(p); });
@@ -240,24 +605,23 @@ function renderPrograms(list) {
 async function openProgram(program) {
   currentProgram = program;
   showView('courses');
+
   document.getElementById('courses-loading').style.display = 'block';
-  document.getElementById('courses-container').style.display = 'none';
+  document.getElementById('courses-content').style.display = 'none';
   document.getElementById('courses-error').style.display = 'none';
 
-  const cred = program.credential ? '<span class="cred-badge" style="vertical-align:middle;margin-left:8px;">' + esc(program.credential) + '</span>' : '';
-  const extLink = program.url
-    ? ' <a href="' + esc(program.url) + '" target="_blank" rel="noopener" style="font-size:12px;color:var(--color-text-info);display:inline-flex;align-items:center;gap:3px;margin-left:10px;vertical-align:middle;"><i class="ti ti-external-link" style="font-size:12px;" aria-hidden="true"></i>Program page</a>'
-    : '';
-  document.getElementById('courses-header').innerHTML =
-    '<div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:4px;margin-bottom:4px;">' +
-      '<p style="font-size:18px;font-weight:500;margin:0;color:var(--color-text-primary);">' + esc(program.name) + '</p>' +
-      cred + extLink +
+  document.getElementById('program-hero').innerHTML =
+    '<div class="program-hero-name">' + esc(program.name) + '</div>' +
+    '<div class="program-hero-meta">' +
+      (program.credential ? '<span class="cred-badge">' + esc(program.credential) + '</span>' : '') +
+      (currentSchool ? '<span style="font-size:0.8rem;color:var(--text-3);">' + esc(currentSchool.name) + '</span>' : '') +
+      (program.url ? '<a href="' + esc(program.url) + '" target="_blank" rel="noopener" style="font-size:0.78rem;color:var(--accent);display:inline-flex;align-items:center;gap:4px;">Program page <svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a>' : '') +
     '</div>' +
-    (program.description ? '<p style="font-size:13px;color:var(--color-text-secondary);margin:6px 0 0;line-height:1.6;">' + esc(program.description) + '</p>' : '');
+    (program.description ? '<p class="program-hero-desc">' + esc(program.description) + '</p>' : '');
 
   try {
     const programCourses = await sbFetch(
-      'program_courses?select=position,course:course_id(id,code,name,description,url,prerequisites)&program_id=eq.' + program.id + '&order=position'
+      'program_courses?select=position,course:course_id(id,code,name,description,url)&program_id=eq.' + program.id + '&order=position'
     );
     const courseIds = programCourses.map(pc => pc.course && pc.course.id).filter(Boolean);
     let prereqMap = {};
@@ -272,47 +636,37 @@ async function openProgram(program) {
     }
 
     document.getElementById('courses-loading').style.display = 'none';
-    const container = document.getElementById('courses-container');
-    container.style.display = 'block';
+    document.getElementById('courses-content').style.display = 'block';
+    document.getElementById('courses-meta').textContent = programCourses.length + ' course' + (programCourses.length !== 1 ? 's' : '');
+
+    const wrap = document.getElementById('courses-wrap');
+    wrap.innerHTML = '';
 
     if (!programCourses.length) {
-      container.innerHTML = '<p style="font-size:13px;color:var(--color-text-secondary);padding:1.5rem 0;">No courses listed for this program.</p>';
+      wrap.innerHTML = '<p style="font-size:0.85rem;color:var(--text-3);padding:1.5rem 0;">No courses listed for this program.</p>';
       return;
     }
 
-    const countEl = document.createElement('p');
-    countEl.style.cssText = 'font-size:12px;color:var(--color-text-secondary);margin:0 0 4px;';
-    countEl.textContent = programCourses.length + ' course' + (programCourses.length !== 1 ? 's' : '');
-    container.innerHTML = '';
-    container.appendChild(countEl);
-
-    const list = document.createElement('div');
-    list.className = 'fade-in';
     programCourses.forEach((pc, i) => {
       const c = pc.course;
       if (!c) return;
       const prereqs = prereqMap[c.id] || [];
       const item = document.createElement('div');
-      item.className = 'course-item';
+      item.className = 'course-item fade-up';
       item.innerHTML =
-        '<div style="display:flex;gap:12px;">' +
-          '<span style="font-size:11px;color:var(--color-text-secondary);min-width:18px;padding-top:1px;flex-shrink:0;">' + (i + 1) + '</span>' +
-          '<div style="flex:1;min-width:0;">' +
-            '<div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;margin-bottom:3px;">' +
-              (c.code ? '<span style="font-size:11px;font-family:var(--font-mono);color:var(--color-text-secondary);">' + esc(c.code) + '</span>' : '') +
-              '<span style="font-size:14px;font-weight:500;color:var(--color-text-primary);">' + esc(c.name || 'Untitled') + '</span>' +
-            '</div>' +
-            (c.description ? '<p style="font-size:13px;color:var(--color-text-secondary);margin:0 0 6px;line-height:1.6;">' + esc(c.description) + '</p>' : '') +
-            (prereqs.length
-              ? '<div style="margin-top:6px;"><span style="font-size:11px;color:var(--color-text-secondary);margin-right:4px;">Prerequisites:</span>' +
-                prereqs.map(pr => '<span class="prereq-pill">' + esc(pr.code || pr.name) + '</span>').join('') + '</div>'
-              : '') +
-            (c.url ? '<a href="' + esc(c.url) + '" target="_blank" rel="noopener" style="font-size:12px;color:var(--color-text-info);display:inline-flex;align-items:center;gap:3px;margin-top:6px;"><i class="ti ti-external-link" style="font-size:12px;" aria-hidden="true"></i>Course page</a>' : '') +
-          '</div>' +
+        '<div class="course-num">' + (i + 1) + '</div>' +
+        '<div style="flex:1;min-width:0;">' +
+          (c.code ? '<div class="course-code">' + esc(c.code) + '</div>' : '') +
+          '<div class="course-name">' + esc(c.name || 'Untitled course') + '</div>' +
+          (c.description ? '<div class="course-desc">' + esc(c.description) + '</div>' : '') +
+          (prereqs.length
+            ? '<div class="prereq-label">Prerequisites</div>' +
+              prereqs.map(pr => '<span class="prereq-pill">' + esc(pr.code || pr.name) + '</span>').join('')
+            : '') +
+          (c.url ? '<a href="' + esc(c.url) + '" target="_blank" rel="noopener" class="course-link">Course page <svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a>' : '') +
         '</div>';
-      list.appendChild(item);
+      wrap.appendChild(item);
     });
-    container.appendChild(list);
   } catch(e) {
     document.getElementById('courses-loading').style.display = 'none';
     const el = document.getElementById('courses-error');
@@ -325,7 +679,7 @@ document.getElementById('school-search').addEventListener('input', e => {
   clearTimeout(schoolTimer);
   schoolTimer = setTimeout(() => {
     const q = e.target.value.toLowerCase().trim();
-    renderSchools(q ? allSchools.filter(s => s.name.toLowerCase().includes(q) || (s.type || '').toLowerCase().includes(q)) : allSchools);
+    renderSchools(q ? allSchools.filter(s => s.name.toLowerCase().includes(q) || (s.type||'').toLowerCase().includes(q)) : allSchools);
   }, 180);
 });
 
@@ -333,9 +687,12 @@ document.getElementById('program-search').addEventListener('input', e => {
   clearTimeout(programTimer);
   programTimer = setTimeout(() => {
     const q = e.target.value.toLowerCase().trim();
-    renderPrograms(q ? allPrograms.filter(p => p.name.toLowerCase().includes(q) || (p.credential || '').toLowerCase().includes(q)) : allPrograms);
+    renderPrograms(q ? allPrograms.filter(p => p.name.toLowerCase().includes(q) || (p.credential||'').toLowerCase().includes(q)) : allPrograms);
   }, 180);
 });
 
+renderBreadcrumbs();
 loadSchools();
 </script>
+</body>
+</html>
